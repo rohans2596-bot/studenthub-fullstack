@@ -1,0 +1,20 @@
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+
+export default function ErrorBanner({ message, onRetry }) {
+  if (!message) return null;
+
+  return (
+    <div className="error-banner" role="alert">
+      <div className="error-banner-left">
+        <AlertTriangle size={18} style={{ flexShrink: 0 }} />
+        <span>{message}</span>
+      </div>
+      {onRetry && (
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>
+          <RefreshCw size={14} />
+          Retry
+        </button>
+      )}
+    </div>
+  );
+}

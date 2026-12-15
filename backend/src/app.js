@@ -13,16 +13,32 @@ const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
   .filter(Boolean);
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      // Allow requests with no Origin header (e.g., Postman, curl, server-to-server)
-      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
-        return callback(null, true);
+  cors((req, callback) => {
+    const origin = req.header('Origin');
+    // Allow requests with no Origin header (e.g., Postman, curl, server-to-server)
+    if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+      return callback(null, {
+        origin: true,
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
+      });
+    }
+
+    // Allow same-origin requests when frontend and backend share a Vercel domain
+    try {
+      const originHost = new URL(origin).host;
+      if (originHost && originHost === req.header('host')) {
+        return callback(null, {
+          origin: true,
+          methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+          allowedHeaders: ['Content-Type', 'Authorization'],
+        });
       }
-      return callback(new Error('Origin not allowed by CORS policy'));
-    },
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    } catch {
+      // Fall through to CORS rejection
+    }
+
+    return callback(new Error('Origin not allowed by CORS policy'));
   })
 );
 
